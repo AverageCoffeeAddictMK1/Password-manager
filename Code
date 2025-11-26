@@ -1,0 +1,86 @@
+import os   # Library function 1
+import time # Library function 2
+
+# Global variable
+FILENAME = "credentials.txt"
+
+# ROT3 encryption / decryption function
+def rot3(text):
+    charSet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz`~!@#$%^&*()_-=|\\}]{[\"':;?/>.<, "
+    encrypted = ""
+    for c in text:
+        index = charSet.find(c)
+        if index != -1:
+            encrypted += charSet[(index - 3) % len(charSet)]
+        else:
+            encrypted += c
+    return encrypted
+
+def rot3_decode(text):
+    charSet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz`~!@#$%^&*()_-=|\\}]{[\"':;?/>.<, "
+    decrypted = ""
+    for c in text:
+        index = charSet.find(c)
+        if index != -1:
+            decrypted += charSet[(index + 3) % len(charSet)]
+        else:
+            decrypted += c
+    return decrypted
+
+# Ensure file exists
+if not os.path.exists(FILENAME):
+    open(FILENAME, "w").close()
+
+# Function to add credentials
+def add_credentials():
+    print("\n--- Add New Credentials ---")
+    username = input("Enter username: ")
+    password = input("Enter password: ")
+    url = input("Enter URL: ")
+
+    # Encrypt before writing
+    encrypted_data = f"{rot3(username)},{rot3(password)},{rot3(url)}\n"
+
+    with open(FILENAME, "a") as file:
+        file.write(encrypted_data)
+
+    print("Credentials saved successfully!")
+    time.sleep(1)
+
+# Function to view credentials
+def view_credentials():
+    print("\n--- Stored Credentials ---")
+    print("USERNAME | PASSWORD | URL")
+    print("----------------------------------")
+
+    with open(FILENAME, "r") as file:
+        lines = file.readlines()
+
+    for line in lines:
+        username, password, url = line.strip().split(",")
+        print(f"{rot3_decode(username)} | {rot3_decode(password)} | {rot3_decode(url)}")
+
+
+    print()
+    time.sleep(2)
+
+# MAIN MENU LOOP
+choice = ""
+
+while choice != "q":
+    print("\nPassword Manager")
+    print("[1] Add credentials")
+    print("[2] View credentials")
+    print("[q] Quit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        add_credentials()
+    elif choice == "2":
+        view_credentials()
+    elif choice == "q":
+        print("Exiting program...")
+    else:
+        print("Invalid option, try again.")
+
